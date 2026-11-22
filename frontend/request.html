@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Request · ServiceHub</title>
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/styles.css">
+  <script type="module" src="js/pages/request.js"></script>
+</head>
+<body>
+  <header class="topbar" id="topbar"></header>
+  <main>
+    <p><a href="dashboard.html" id="back-link">&larr; Back</a></p>
+    <div class="page-head">
+      <div>
+        <h1 id="r-title">Loading…</h1>
+        <div class="row" id="r-badges"></div>
+      </div>
+    </div>
+
+    <div class="grid grid-2">
+      <div>
+        <section class="card">
+          <h2>Description</h2>
+          <p class="description" id="r-description"></p>
+          <form id="edit-form" class="hidden mt" novalidate>
+            <div class="alert hidden" role="alert"></div>
+            <div class="field">
+              <label for="e-title">Title</label>
+              <input id="e-title" name="title" maxlength="150">
+              <span class="error" data-error-for="title"></span>
+            </div>
+            <div class="form-row">
+              <div class="field">
+                <label for="e-category">Category</label>
+                <select id="e-category" name="category">
+                  <option value="general">General</option>
+                  <option value="technical">Technical</option>
+                  <option value="billing">Billing</option>
+                  <option value="account">Account</option>
+                  <option value="installation">Installation</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="e-priority">Priority</label>
+                <select id="e-priority" name="priority">
+                  <option value="low">Low</option>
+                  <option value="medium">Medium</option>
+                  <option value="high">High</option>
+                  <option value="urgent">Urgent</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="e-description">Description</label>
+              <textarea id="e-description" name="description" maxlength="5000"></textarea>
+              <span class="error" data-error-for="description"></span>
+            </div>
+            <div class="row">
+              <button class="btn" type="submit">Save changes</button>
+              <button class="btn ghost" type="button" id="cancel-edit">Cancel</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="card">
+          <h2>Conversation</h2>
+          <div id="comments"></div>
+          <form id="comment-form" novalidate>
+            <div class="alert hidden" role="alert"></div>
+            <div class="field">
+              <label for="c-body" class="hidden">Comment</label>
+              <textarea id="c-body" name="body" maxlength="2000" placeholder="Write a message…"></textarea>
+              <span class="error" data-error-for="body"></span>
+            </div>
+            <div class="row">
+              <label class="checkbox hidden" id="internal-wrap"><input type="checkbox" name="isInternal"> Internal note (staff only)</label>
+              <div class="spacer"></div>
+              <button class="btn" type="submit">Send</button>
+            </div>
+          </form>
+        </section>
+      </div>
+
+      <aside>
+        <section class="card">
+          <h2>Details</h2>
+          <dl class="meta" id="r-meta"></dl>
+        </section>
+        <section class="card">
+          <h2>Actions</h2>
+          <div id="actions" class="row"></div>
+          <div id="assign-box" class="hidden mt">
+            <label for="assignee" class="small"><strong>Assign to employee</strong></label>
+            <div class="row mt">
+              <select id="assignee"></select>
+              <button class="btn sm" type="button" id="assign-btn">Assign</button>
+            </div>
+          </div>
+        </section>
+        <section class="card">
+          <h2>History</h2>
+          <ul class="timeline" id="history"></ul>
+        </section>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>
