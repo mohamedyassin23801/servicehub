@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin · ServiceHub</title>
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/styles.css">
+  <script type="module" src="js/pages/admin.js"></script>
+</head>
+<body>
+  <header class="topbar" id="topbar"></header>
+  <main>
+    <div class="page-head">
+      <div><h1>Admin dashboard</h1><p class="muted">Manage requests, staff and security.</p></div>
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button type="button" class="active" data-tab="overview" role="tab">Overview</button>
+      <button type="button" data-tab="requests" role="tab">Requests</button>
+      <button type="button" data-tab="users" role="tab">Users</button>
+      <button type="button" data-tab="security" role="tab">Security log</button>
+    </div>
+
+    <!-- Overview -->
+    <section data-panel="overview">
+      <div class="grid grid-stats" id="stat-cards"></div>
+      <div class="grid grid-2 mt">
+        <div class="card"><h2>Requests by status</h2><div class="bars" id="status-bars"></div></div>
+        <div class="card"><h2>Employee workload</h2><p class="muted small">Open (assigned + in progress) requests.</p><div class="bars" id="workload-bars"></div></div>
+      </div>
+    </section>
+
+    <!-- Requests -->
+    <section data-panel="requests" class="card hidden">
+      <div class="filters">
+        <input id="rf-search" type="search" placeholder="Search…" maxlength="100">
+        <select id="rf-status" aria-label="Status">
+          <option value="">All statuses</option>
+          <option value="pending">Pending</option>
+          <option value="assigned">Assigned</option>
+          <option value="in_progress">In progress</option>
+          <option value="resolved">Resolved</option>
+          <option value="closed">Closed</option>
+          <option value="cancelled">Cancelled</option>
+        </select>
+        <select id="rf-priority" aria-label="Priority">
+          <option value="">All priorities</option>
+          <option value="urgent">Urgent</option>
+          <option value="high">High</option>
+          <option value="medium">Medium</option>
+          <option value="low">Low</option>
+        </select>
+        <select id="rf-category" aria-label="Category">
+          <option value="">All categories</option>
+          <option value="technical">Technical</option>
+          <option value="billing">Billing</option>
+          <option value="account">Account</option>
+          <option value="installation">Installation</option>
+          <option value="general">General</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Title</th><th>Customer</th><th>Priority</th><th>Status</th><th>Assignee</th><th></th></tr></thead>
+          <tbody id="req-rows"></tbody>
+        </table>
+      </div>
+      <div class="pager">
+        <span class="muted small" id="req-page-info"></span>
+        <button class="btn ghost sm" id="req-prev" type="button">Previous</button>
+        <button class="btn ghost sm" id="req-next" type="button">Next</button>
+      </div>
+    </section>
+
+    <!-- Users -->
+    <section data-panel="users" class="card hidden">
+      <div class="filters">
+        <select id="uf-role" aria-label="Role">
+          <option value="">All roles</option>
+          <option value="customer">Customers</option>
+          <option value="employee">Employees</option>
+          <option value="admin">Admins</option>
+        </select>
+      </div>
+      <p class="muted small">Promote a registered user to <strong>employee</strong> to let them work on requests. Changing a role or deactivating an account signs that user out immediately.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Last login</th><th></th></tr></thead>
+          <tbody id="user-rows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Security log -->
+    <section data-panel="security" class="card hidden">
+      <div class="filters">
+        <select id="lf-success" aria-label="Result">
+          <option value="">All results</option>
+          <option value="false">Failures only</option>
+          <option value="true">Successes only</option>
+        </select>
+        <select id="lf-event" aria-label="Event">
+          <option value="">All events</option>
+          <option value="login">Login</option>
+          <option value="logout">Logout</option>
+          <option value="register">Register</option>
+          <option value="password_change">Password change</option>
+          <option value="account_locked">Account locked</option>
+          <option value="session_expired">Session expired</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Time</th><th>Event</th><th>Result</th><th>Email</th><th>Reason</th><th>IP</th></tr></thead>
+          <tbody id="log-rows"></tbody>
+        </table>
+      </div>
+      <div class="pager">
+        <button class="btn ghost sm" id="log-prev" type="button">Newer</button>
+        <button class="btn ghost sm" id="log-next" type="button">Older</button>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

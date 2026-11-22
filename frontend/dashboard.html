@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard · ServiceHub</title>
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/styles.css">
+  <script type="module" src="js/pages/dashboard.js"></script>
+</head>
+<body>
+  <header class="topbar" id="topbar"></header>
+  <main>
+    <div class="page-head">
+      <div>
+        <h1 id="page-title">My requests</h1>
+        <p class="muted" id="page-sub">Track everything you have asked us for.</p>
+      </div>
+      <div class="spacer"></div>
+      <button class="btn hidden" id="new-btn" type="button">+ New request</button>
+    </div>
+
+    <div class="grid grid-stats" id="summary"></div>
+
+    <div class="grid grid-2 mt">
+      <section class="card">
+        <div class="filters">
+          <input id="f-search" type="search" placeholder="Search title or description" maxlength="100">
+          <select id="f-status" aria-label="Filter by status">
+            <option value="">All statuses</option>
+            <option value="pending">Pending</option>
+            <option value="assigned">Assigned</option>
+            <option value="in_progress">In progress</option>
+            <option value="resolved">Resolved</option>
+            <option value="closed">Closed</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+          <select id="f-priority" aria-label="Filter by priority">
+            <option value="">All priorities</option>
+            <option value="urgent">Urgent</option>
+            <option value="high">High</option>
+            <option value="medium">Medium</option>
+            <option value="low">Low</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>#</th><th>Title</th><th>Priority</th><th>Status</th><th>Updated</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <div class="pager">
+          <span class="muted small" id="page-info"></span>
+          <button class="btn ghost sm" id="prev" type="button">Previous</button>
+          <button class="btn ghost sm" id="next" type="button">Next</button>
+        </div>
+      </section>
+
+      <aside>
+        <section class="card hidden" id="new-card">
+          <h2>New service request</h2>
+          <form id="new-form" novalidate>
+            <div class="alert hidden" role="alert"></div>
+            <div class="field">
+              <label for="title">Title</label>
+              <input id="title" name="title" maxlength="150" required>
+              <span class="error" data-error-for="title"></span>
+            </div>
+            <div class="form-row">
+              <div class="field">
+                <label for="category">Category</label>
+                <select id="category" name="category">
+                  <option value="general">General</option>
+                  <option value="technical">Technical</option>
+                  <option value="billing">Billing</option>
+                  <option value="account">Account</option>
+                  <option value="installation">Installation</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="priority">Priority</label>
+                <select id="priority" name="priority">
+                  <option value="low">Low</option>
+                  <option value="medium" selected>Medium</option>
+                  <option value="high">High</option>
+                  <option value="urgent">Urgent</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="description">Description</label>
+              <textarea id="description" name="description" maxlength="5000" required></textarea>
+              <span class="error" data-error-for="description"></span>
+            </div>
+            <div class="row">
+              <button class="btn" type="submit">Submit request</button>
+              <button class="btn ghost" type="button" id="cancel-new">Cancel</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="card">
+          <h2>Recently viewed</h2>
+          <p class="muted small">Remembered with a secure cookie on this device.</p>
+          <ul id="recent" class="timeline"></ul>
+        </section>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>
