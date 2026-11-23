@@ -87,6 +87,9 @@ No frontend framework is used; the UI is plain HTML, CSS and JavaScript.
    cp .env.example .env        # then edit DB_PASSWORD and DATA_ENCRYPTION_KEY
    node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"   # paste into DATA_ENCRYPTION_KEY
    ```
+   Wrap any value that contains `#` in double quotes (e.g. `SEED_ADMIN_PASSWORD="Admin#Pass2026"`):
+   dotenv treats an unquoted `#` as the start of a comment. `db:init` refuses seed passwords that
+   do not meet the password policy, so a truncated password is caught immediately.
 3. Create the tables and the seed admin/employee accounts:
    ```bash
    npm run db:init
