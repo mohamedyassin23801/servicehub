@@ -11,6 +11,7 @@ const path = require('path');
 const mysql = require('mysql2/promise');
 const bcrypt = require('bcryptjs');
 const config = require('../config');
+const { passwordProblems } = require('../utils/validators');
 
 async function main() {
   const { database, ...connOptions } = config.db;
@@ -30,6 +31,12 @@ async function main() {
     if (!account.email || !account.password) {
       console.log(`- Skipping ${role} seed (SEED_${role.toUpperCase()}_EMAIL / _PASSWORD not set)`);
       continue;
+    }
+    // Seed accounts must meet the same password policy as everyone else.
+    // (Tip: wrap values containing "#" in quotes in .env – dotenv treats an unquoted # as a comment.)
+    const problem = passwordProblems(account.password);
+    if (problem) {
+      throw new Error(`SEED_${role.toUpperCase()}_PASSWORD rejected: ${problem}`);
     }
     const [rows] = await conn.execute('SELECT id FROM users WHERE email = ?', [account.email.toLowerCase()]);
     if (rows.length) {
