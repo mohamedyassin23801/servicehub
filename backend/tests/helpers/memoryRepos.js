@@ -157,12 +157,26 @@ function createMemoryRepos() {
       db.history.push({ id: ++seq.history, ...h, createdAt: now() });
     },
     async getHistory(requestId) {
-      return db.history.filter((h) => h.requestId === requestId).map(clone);
+      return db.history
+        .filter((h) => h.requestId === requestId)
+        .map((h) => ({ ...clone(h), changedByName: h.changedBy ? userName(h.changedBy) : null }));
     },
     async stats() {
       const count = (key) =>
         db.requests.reduce((acc, r) => ({ ...acc, [r[key]]: (acc[r[key]] || 0) + 1 }), {});
-      return { byStatus: count('status'), byPriority: count('priority'), avgResolutionMinutes: null, employeeWorkload: [] };
+      const resolved = db.requests.filter((r) => r.resolvedAt);
+      const avg = resolved.length
+        ? Math.round(resolved.reduce((sum, r) => sum + (r.resolvedAt - r.createdAt), 0) / resolved.length / 60000)
+        : null;
+      const employeeWorkload = db.users
+        .filter((u) => u.role === 'employee' && u.isActive)
+        .map((u) => ({
+          id: u.id,
+          name: u.fullName,
+          open: db.requests.filter((r) => r.assignedTo === u.id && ['assigned', 'in_progress'].includes(r.status)).length,
+        }))
+        .sort((a, b) => b.open - a.open);
+      return { byStatus: count('status'), byPriority: count('priority'), avgResolutionMinutes: avg, employeeWorkload };
     },
   };
 
