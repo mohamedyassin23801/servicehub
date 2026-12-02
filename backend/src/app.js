@@ -13,14 +13,18 @@ const express = require('express');
 const cookieParser = require('cookie-parser');
 const config = require('./config');
 const buildRouter = require('./routes');
-const { securityHeaders, csrfGuard, apiLimiter } = require('./middleware/security');
+const { securityHeaders, csrfGuard, enforceHttps, apiLimiter } = require('./middleware/security');
 const { notFound, errorHandler } = require('./middleware/errors');
 
 function createApp(container, { serveFrontend = true } = {}) {
   const app = express();
 
   app.disable('x-powered-by'); // do not advertise the framework
-  if (config.server.trustProxy) app.set('trust proxy', config.server.trustProxy);
+  // Behind a cloud load balancer: trust its X-Forwarded-* headers (real client IP for
+  // logs and rate limiting) and force HTTPS.
+  const trustProxy = config.server.trustProxy || (config.server.behindProxy ? 1 : 0);
+  if (trustProxy) app.set('trust proxy', trustProxy);
+  if (config.server.behindProxy) app.use(enforceHttps());
 
   app.use(securityHeaders());
   app.use('/api', apiLimiter);
