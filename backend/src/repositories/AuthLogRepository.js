@@ -2,6 +2,8 @@
  * Security event log (`auth_logs`): every login, logout, registration,
  * password change and lock-out is recorded with success flag, IP and time.
  */
+const { limitClause } = require('./sql');
+
 class AuthLogRepository {
   constructor(db) {
     this.db = db;
@@ -28,8 +30,8 @@ class AuthLogRepository {
     }
     const whereSql = where.length ? `WHERE ${where.join(' AND ')}` : '';
     const [rows] = await this.db.execute(
-      `SELECT * FROM auth_logs ${whereSql} ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?`,
-      [...params, String(pageSize), String((page - 1) * pageSize)]
+      `SELECT * FROM auth_logs ${whereSql} ORDER BY created_at DESC, id DESC ${limitClause(page, pageSize)}`,
+      params
     );
     return rows.map((r) => ({
       id: Number(r.id),

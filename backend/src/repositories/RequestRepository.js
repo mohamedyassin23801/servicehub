@@ -1,6 +1,7 @@
 /**
  * Data access for `service_requests` and `request_history`.
  */
+const { limitClause } = require('./sql');
 const SELECT_REQUEST = `
   SELECT r.*,
          c.full_name AS customer_name, c.email AS customer_email,
@@ -104,13 +105,11 @@ class RequestRepository {
       `SELECT COUNT(*) AS total FROM service_requests r ${whereSql}`,
       params
     );
-    const offset = (page - 1) * pageSize;
-    // LIMIT/OFFSET are passed as strings: mysql2 prepared statements require it.
     const [rows] = await this.db.execute(
       `${SELECT_REQUEST} ${whereSql}
        ORDER BY FIELD(r.priority,'urgent','high','medium','low'), r.created_at DESC
-       LIMIT ? OFFSET ?`,
-      [...params, String(pageSize), String(offset)]
+       ${limitClause(page, pageSize)}`,
+      params
     );
     return { items: rows.map(mapRequest), total: Number(total) };
   }
