@@ -33,13 +33,23 @@ function loadTls() {
   }
 }
 
-function start() {
-  const container = buildMySqlContainer();
-  const app = createApp(container);
+/**
+ * Cloud mode (TLS_TERMINATED_BY_PROXY=true): the platform's load balancer holds the
+ * real certificate and terminates HTTPS/WSS; it forwards to this process on $PORT.
+ * The app redirects any request that reached the proxy over plain HTTP (see enforceHttps).
+ */
+function startBehindProxy(container, app) {
+  const server = http.createServer(app);
+  const wss = attachWebSocketServer(server, container);
+  const port = config.server.port || config.server.httpPort;
+  server.listen(port, () => logger.info(`ServiceHub listening on :${port} behind a TLS-terminating proxy`));
+  return { servers: [server], wss };
+}
 
+/** Local mode: our own HTTPS server + an HTTP server that only redirects to HTTPS. */
+function startStandalone(container, app) {
   const httpsServer = https.createServer(loadTls(), app);
   const wss = attachWebSocketServer(httpsServer, container);
-
   httpsServer.listen(config.server.httpsPort, () => {
     logger.info(`ServiceHub running on https://localhost:${config.server.httpsPort}`);
   });
@@ -53,6 +63,15 @@ function start() {
   httpServer.listen(config.server.httpPort, () => {
     logger.info(`HTTP redirect listening on http://localhost:${config.server.httpPort}`);
   });
+  return { servers: [httpsServer, httpServer], wss };
+}
+
+function start() {
+  const container = buildMySqlContainer();
+  const app = createApp(container);
+  const { servers, wss } = config.server.behindProxy
+    ? startBehindProxy(container, app)
+    : startStandalone(container, app);
 
   const cleanup = setInterval(async () => {
     try {
@@ -67,11 +86,15 @@ function start() {
     logger.info(`${signal} received, shutting down`);
     clearInterval(cleanup);
     wss.close();
-    httpServer.close();
-    httpsServer.close(async () => {
-      await closePool();
-      process.exit(0);
-    });
+    let open = servers.length;
+    for (const s of servers) {
+      s.close(async () => {
+        if (--open === 0) {
+          await closePool();
+          process.exit(0);
+        }
+      });
+    }
     setTimeout(() => process.exit(1), 10_000).unref();
   };
   process.on('SIGINT', () => shutdown('SIGINT'));

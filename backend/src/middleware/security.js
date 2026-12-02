@@ -53,6 +53,20 @@ function csrfGuard(allowedOrigins) {
   };
 }
 
+/**
+ * Cloud mode: the load balancer terminates TLS and tells us the original
+ * protocol in X-Forwarded-Proto. Anything that arrived over plain HTTP is
+ * redirected to HTTPS (the cloud equivalent of the local port-3000 redirect).
+ */
+function enforceHttps() {
+  return (req, res, next) => {
+    if (req.get('x-forwarded-proto') === 'http') {
+      return res.redirect(301, `https://${req.get('host')}${req.originalUrl}`);
+    }
+    next();
+  };
+}
+
 /** Brute-force protection for login/register (per IP). */
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -72,4 +86,4 @@ const apiLimiter = rateLimit({
   handler: (req, res, next) => next(new AppError(429, 'TOO_MANY_REQUESTS', 'Slow down')),
 });
 
-module.exports = { securityHeaders, csrfGuard, authLimiter, apiLimiter };
+module.exports = { securityHeaders, csrfGuard, enforceHttps, authLimiter, apiLimiter };

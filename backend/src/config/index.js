@@ -30,10 +30,14 @@ const config = {
   server: {
     httpsPort: int('HTTPS_PORT', 3443),
     httpPort: int('HTTP_PORT', 3000),
+    // Cloud mode: the platform's load balancer terminates TLS (HTTPS) and forwards
+    // plain HTTP to the port in $PORT, adding X-Forwarded-Proto.
+    behindProxy: bool('TLS_TERMINATED_BY_PROXY'),
+    port: int('PORT', 0),
     trustProxy: int('TRUST_PROXY', 0),
-    allowedOrigins: (process.env.ALLOWED_ORIGINS || 'https://localhost:3443')
+    allowedOrigins: (process.env.ALLOWED_ORIGINS || process.env.RENDER_EXTERNAL_URL || 'https://localhost:3443')
       .split(',')
-      .map((o) => o.trim())
+      .map((o) => o.trim().replace(/\/$/, ''))
       .filter(Boolean),
     tlsKeyPath: path.resolve(backendRoot, process.env.TLS_KEY_PATH || 'certs/key.pem'),
     tlsCertPath: path.resolve(backendRoot, process.env.TLS_CERT_PATH || 'certs/cert.pem'),
@@ -46,7 +50,14 @@ const config = {
     user: process.env.DB_USER || 'root',
     password: process.env.DB_PASSWORD || '',
     database: process.env.DB_NAME || 'servicehub',
-    ssl: bool('DB_SSL') ? { rejectUnauthorized: true } : undefined,
+    // Cloud MySQL providers require TLS. DB_CA_CERT holds the provider's CA certificate
+    // (PEM) so the server's identity is verified, not just encrypted.
+    ssl: bool('DB_SSL')
+      ? {
+          rejectUnauthorized: true,
+          ...(process.env.DB_CA_CERT ? { ca: process.env.DB_CA_CERT.replace(/\\n/g, '\n') } : {}),
+        }
+      : undefined,
     connectionLimit: int('DB_CONNECTION_LIMIT', 10),
   },
 

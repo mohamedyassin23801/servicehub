@@ -22,6 +22,12 @@ function getPool() {
       connectionLimit: config.db.connectionLimit,
       waitForConnections: true,
       queueLimit: 0,
+      // Cloud database gateways close idle connections; keep-alive + idle timeout
+      // stop the pool from handing out dead connections after quiet periods.
+      enableKeepAlive: true,
+      keepAliveInitialDelay: 10000,
+      maxIdle: 2,
+      idleTimeout: 60000,
       timezone: 'Z', // store and read every DATETIME as UTC
       dateStrings: false,
     });
