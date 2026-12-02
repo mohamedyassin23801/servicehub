@@ -33,10 +33,10 @@ services:
         sync: false
       - key: DB_NAME
         value: servicehub
+      # TLS to the database is always on. TiDB Cloud / most managed MySQL services use a
+      # publicly trusted certificate; for a private CA add DB_CA_CERT in the dashboard.
       - key: DB_SSL
         value: "true"
-      - key: DB_CA_CERT
-        sync: false
       # First admin account for the live site – choose your own strong password
       - key: SEED_ADMIN_NAME
         value: System Admin
